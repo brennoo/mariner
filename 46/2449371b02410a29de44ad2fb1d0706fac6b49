@@ -1,0 +1,19 @@
+Dockerfile
+  s_7f7b2c9b45b1ff::t_674cafd9431483 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "462449371b02410a29de44ad2fb1d0706fac6b49",
+  "prompts": {},
+  "sessions": {
+    "s_7f7b2c9b45b1ff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ae5646-ae69-4598-9cfb-7f7c6251edc6",
+        "model": "arn:aws:bedrock:us-east-1:859822527547:application-inference-profile/wm8snz9s5mkh"
+      },
+      "human_author": "Brenno Oliveira <brenno.oliveira@deliveryhero.com>"
+    }
+  }
+}
