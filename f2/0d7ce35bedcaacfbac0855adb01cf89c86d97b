@@ -1,0 +1,24 @@
+internal/webhook/executor.go
+  s_bb4d31814fc0af::t_694f70382cb3c8 171-172
+  s_bb4d31814fc0af::t_afd67e5547ade6 285-286
+  s_bb4d31814fc0af::t_a59836b2d5247f 170
+  s_bb4d31814fc0af::t_e313a47d0a6c98 173
+  s_bb4d31814fc0af::t_5eaf5e28df8dce 282-284
+  s_bb4d31814fc0af::t_a7d64b7db774ea 287-288
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f20d7ce35bedcaacfbac0855adb01cf89c86d97b",
+  "prompts": {},
+  "sessions": {
+    "s_bb4d31814fc0af": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fcedec7e-18b5-4f28-8fee-cb7e9e0d1d8c",
+        "model": "arn:aws:bedrock:us-east-1:859822527547:application-inference-profile/wm8snz9s5mkh"
+      },
+      "human_author": "Brenno Oliveira <brenno.oliveira@deliveryhero.com>"
+    }
+  }
+}
