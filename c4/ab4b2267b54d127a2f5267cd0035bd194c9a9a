@@ -1,0 +1,35 @@
+.gitignore
+  s_ff03c8e7aa4658::t_b2334b603e2c00 8
+charts/mariner/templates/NOTES.txt
+  s_ff03c8e7aa4658::t_06d263490974d8 1-16
+charts/mariner/templates/_helpers.tpl
+  s_ff03c8e7aa4658::t_ec167f29c05b33 1-71
+charts/mariner/templates/ingress.yaml
+  s_ff03c8e7aa4658::t_91a3bef82cb272 1-43
+charts/mariner/templates/pvc.yaml
+  s_ff03c8e7aa4658::t_8212e0697960e1 1-21
+charts/mariner/templates/rbac.yaml
+  s_ff03c8e7aa4658::t_692fd1b83eceed 1-27
+charts/mariner/templates/secret.yaml
+  s_ff03c8e7aa4658::t_83b4fa97cdb154 1-12
+charts/mariner/templates/service.yaml
+  s_ff03c8e7aa4658::t_1413f4718cf246 1-15
+charts/mariner/templates/serviceaccount.yaml
+  s_ff03c8e7aa4658::t_8695e8f3bb872e 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c4ab4b2267b54d127a2f5267cd0035bd194c9a9a",
+  "prompts": {},
+  "sessions": {
+    "s_ff03c8e7aa4658": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d79fbc99-571b-4d63-96af-c78be4540c56",
+        "model": "unknown"
+      },
+      "human_author": "Brenno Oliveira <brenno.oliveira@deliveryhero.com>"
+    }
+  }
+}
