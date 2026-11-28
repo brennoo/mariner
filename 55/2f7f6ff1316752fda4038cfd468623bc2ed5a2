@@ -1,0 +1,14 @@
+Dockerfile
+  h_c872c6f1ba48bc 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "552f7f6ff1316752fda4038cfd468623bc2ed5a2",
+  "prompts": {},
+  "humans": {
+    "h_c872c6f1ba48bc": {
+      "author": "Brenno Oliveira <brenno.oliveira@deliveryhero.com>"
+    }
+  }
+}
