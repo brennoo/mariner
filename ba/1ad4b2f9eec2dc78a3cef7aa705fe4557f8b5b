@@ -1,0 +1,14 @@
+README.md
+  h_c872c6f1ba48bc 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ba1ad4b2f9eec2dc78a3cef7aa705fe4557f8b5b",
+  "prompts": {},
+  "humans": {
+    "h_c872c6f1ba48bc": {
+      "author": "Brenno Oliveira <brenno.oliveira@deliveryhero.com>"
+    }
+  }
+}
