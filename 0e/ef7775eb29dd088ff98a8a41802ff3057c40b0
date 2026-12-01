@@ -1,0 +1,18 @@
+README.md
+  h_c872c6f1ba48bc 1-5
+assets/logo.svg
+  h_c872c6f1ba48bc 1-71
+charts/mariner/Chart.yaml
+  h_c872c6f1ba48bc 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0eef7775eb29dd088ff98a8a41802ff3057c40b0",
+  "prompts": {},
+  "humans": {
+    "h_c872c6f1ba48bc": {
+      "author": "Brenno Oliveira <brenno.oliveira@deliveryhero.com>"
+    }
+  }
+}
