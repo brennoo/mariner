@@ -1,0 +1,14 @@
+Dockerfile
+  h_5f168b124b55ba 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7a5c410dd63e7a2bf91bb7bc138b01c38fc7b34b",
+  "prompts": {},
+  "humans": {
+    "h_5f168b124b55ba": {
+      "author": "Brenno Oliveira <brenno@bsd.com.br>"
+    }
+  }
+}
