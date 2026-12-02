@@ -26,6 +26,34 @@ func GetClonePath(ctx context.Context) (string, bool) {
 
 var validCommands = []string{"diff", "sync", "apply", "unlock"}
 
+// hasWriteAccess reports whether perm grants enough repo access to trigger Mariner commands.
+func hasWriteAccess(perm string) bool {
+	switch git.PermissionLevel(perm) {
+	case git.PermissionWrite, git.PermissionAdmin, git.PermissionMaintain:
+		return true
+	default:
+		return false
+	}
+}
+
+// checkWritePermission queries getPermission for user on repo and reports whether
+// the user holds write access, returning the resolved permission string and any lookup error.
+// It fails closed when getPermission is nil or user is empty.
+func checkWritePermission(
+	ctx context.Context,
+	getPermission func(ctx context.Context, repo, user string) (string, error),
+	repo, user string,
+) (bool, string, error) {
+	if getPermission == nil || user == "" {
+		return false, "", nil
+	}
+	perm, err := getPermission(ctx, repo, user)
+	if err != nil {
+		return false, perm, err
+	}
+	return hasWriteAccess(perm), perm, nil
+}
+
 // Command represents a Mariner command to be executed.
 type Command struct {
 	Name      string

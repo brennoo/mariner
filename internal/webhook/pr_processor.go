@@ -1,6 +1,7 @@
 package webhook
 
 import (
+	"cmp"
 	"context"
 
 	"github.com/brennoo/mariner/internal/git"
@@ -8,11 +9,12 @@ import (
 )
 
 type PullRequestProcessor struct {
-	actions *Actions
+	actions       *Actions
+	getPermission func(ctx context.Context, repo, user string) (string, error)
 }
 
-func NewPullRequestProcessor(actions *Actions) *PullRequestProcessor {
-	return &PullRequestProcessor{actions: actions}
+func NewPullRequestProcessor(actions *Actions, getPermission func(ctx context.Context, repo, user string) (string, error)) *PullRequestProcessor {
+	return &PullRequestProcessor{actions: actions, getPermission: getPermission}
 }
 
 func (p *PullRequestProcessor) Process(event *github.PullRequestEvent) {
@@ -24,8 +26,44 @@ func (p *PullRequestProcessor) Process(event *github.PullRequestEvent) {
 	}
 }
 
+// hasSufficientPermission reports whether user has enough repo access to allow Mariner
+// to run autodiff against the PR's own config. This guards against untrusted forks using
+// autodiff to run arbitrary helm/helmfile invocations (and claim project locks) with no
+// reviewer action required.
+func (p *PullRequestProcessor) hasSufficientPermission(ctx context.Context, repo git.Repo, prNumber int, user string) bool {
+	repoFullName := repo.Owner + "/" + repo.Name
+	allowed, perm, err := checkWritePermission(ctx, p.getPermission, repoFullName, user)
+	if err != nil {
+		p.actions.logger.ErrorfWithFields("Skipping autodiff: failed to check permissions", err, map[string]any{
+			"user": user,
+			"repo": repoFullName,
+			"pr":   prNumber,
+			"perm": perm,
+		})
+		return false
+	}
+	if !allowed {
+		p.actions.logger.Infof("Skipping autodiff: insufficient permissions", map[string]any{
+			"user": user,
+			"repo": repoFullName,
+			"pr":   prNumber,
+			"perm": perm,
+		})
+		return false
+	}
+	return true
+}
+
 func (p *PullRequestProcessor) handleOpenedOrUpdated(event *github.PullRequestEvent) {
 	ctx, repo, pr := extractPREventContext(event)
+
+	actor := cmp.Or(event.GetSender().GetLogin(), pr.Author)
+	if !p.hasSufficientPermission(ctx, repo, pr.Number, actor) {
+		return
+	}
+	if pr.Author != "" && pr.Author != actor && !p.hasSufficientPermission(ctx, repo, pr.Number, pr.Author) {
+		return
+	}
 
 	clonePath, err := p.actions.ClonePR(ctx, repo, pr)
 	if err != nil {

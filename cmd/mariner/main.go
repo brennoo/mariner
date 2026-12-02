@@ -60,7 +60,6 @@ func main() {
 	})
 
 	actions := webhook.NewActions(cfg, gitClient, lockManager, logger)
-	prProcessor := webhook.NewPullRequestProcessor(actions)
 	getPermission := func(ctx context.Context, repo, user string) (string, error) {
 		owner, name, ok := strings.Cut(repo, "/")
 		if !ok || owner == "" || name == "" {
@@ -73,6 +72,7 @@ func main() {
 		)
 		return string(perm), err
 	}
+	prProcessor := webhook.NewPullRequestProcessor(actions, getPermission)
 	commentProcessor := webhook.NewCommentProcessor(actions, getPermission)
 	dispatcher := webhook.NewEventDispatcher(prProcessor, commentProcessor)
 	webhookHandler := webhook.NewWebhookServer(dispatcher, cfg.GitHub.WebhookSecret)

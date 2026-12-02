@@ -48,9 +48,23 @@ func (c *CommentProcessor) Process(event *CommentEvent) {
 		return
 	}
 
-	perm, err := c.getPermission(ctx, event.Repo, event.User)
-	if err != nil || !(perm == "write" || perm == "admin" || perm == "maintain") {
-		c.actions.logger.Infof("Ignoring comment: insufficient permissions", map[string]any{"user": event.User, "perm": perm, "err": err})
+	allowed, perm, err := checkWritePermission(ctx, c.getPermission, event.Repo, event.User)
+	if err != nil {
+		c.actions.logger.ErrorfWithFields("Ignoring comment: failed to check permissions", err, map[string]any{
+			"user": event.User,
+			"repo": event.Repo,
+			"pr":   event.PR,
+			"perm": perm,
+		})
+		return
+	}
+	if !allowed {
+		c.actions.logger.Infof("Ignoring comment: insufficient permissions", map[string]any{
+			"user": event.User,
+			"repo": event.Repo,
+			"pr":   event.PR,
+			"perm": perm,
+		})
 		return
 	}
 

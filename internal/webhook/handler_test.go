@@ -470,7 +470,16 @@ func TestPullRequestProcessor_SynchronizeAndClosed(t *testing.T) {
 	cfg := &config.Config{}
 	actions := NewActions(cfg, gitClient, locker, newSilentLogger())
 	actions.helmClient = helmClient
-	processor := NewPullRequestProcessor(actions)
+	var checkedUsers []string
+	getPermission := func(ctx context.Context, repo, user string) (string, error) {
+		assert.Equal(t, "org/repo", repo)
+		installID, ok := git.GetInstallationID(ctx)
+		assert.True(t, ok)
+		assert.Equal(t, int64(99), installID)
+		checkedUsers = append(checkedUsers, user)
+		return "write", nil
+	}
+	processor := NewPullRequestProcessor(actions, getPermission)
 
 	repo := git.Repo{Owner: "org", Name: "repo", URL: "https://github.com/org/repo"}
 	pr := git.PullRequest{Number: 12, Branch: "main", SHA: "1234567890", Author: "dev", CloneURL: "https://github.com/org/repo.git"}
@@ -500,24 +509,26 @@ projects:
 	gitClient.On("SetCommitStatus", mock.Anything, repo, pr.SHA, "mariner/diff/app1", "success", mock.Anything, "").Return(nil)
 
 	syncEvent := &github.PullRequestEvent{
-		Action:       github.String("synchronize"),
-		Number:       github.Int(12),
-		Installation: &github.Installation{ID: github.Int64(99)},
+		Action:       new("synchronize"),
+		Number:       new(12),
+		Installation: &github.Installation{ID: new(int64(99))},
+		Sender:       &github.User{Login: new("dev")},
 		Repo: &github.Repository{
-			Name:    github.String("repo"),
-			HTMLURL: github.String("https://github.com/org/repo"),
-			Owner:   &github.User{Login: github.String("org")},
+			Name:    new("repo"),
+			HTMLURL: new("https://github.com/org/repo"),
+			Owner:   &github.User{Login: new("org")},
 		},
 		PullRequest: &github.PullRequest{
-			User: &github.User{Login: github.String("dev")},
+			User: &github.User{Login: new("dev")},
 			Head: &github.PullRequestBranch{
-				Ref:  github.String("main"),
-				SHA:  github.String("1234567890"),
-				Repo: &github.Repository{CloneURL: github.String("https://github.com/org/repo.git")},
+				Ref:  new("main"),
+				SHA:  new("1234567890"),
+				Repo: &github.Repository{CloneURL: new("https://github.com/org/repo.git")},
 			},
 		},
 	}
 	processor.Process(syncEvent)
+	assert.Equal(t, []string{"dev"}, checkedUsers)
 	locker.AssertNotCalled(t, "Unlock", "org/repo/app1")
 
 	// Closed event cleans up locks without cloning
@@ -525,12 +536,222 @@ projects:
 	gitClient.On("CreateComment", mock.Anything, repo, pr, "### 🔓 Mariner `unlock`\n\n- ✅ **Unlocked**: `app1`").Return(nil)
 
 	closedEvent := *syncEvent
-	closedEvent.Action = github.String("closed")
+	closedEvent.Action = new("closed")
 	processor.Process(&closedEvent)
 
 	gitClient.AssertExpectations(t)
 	locker.AssertExpectations(t)
 	helmClient.AssertExpectations(t)
+}
+
+func TestPullRequestProcessor_AutodiffSkippedForUnauthorizedActor(t *testing.T) {
+	newPREvent := func(action, sender, author string) *github.PullRequestEvent {
+		ev := &github.PullRequestEvent{
+			Action:       new(action),
+			Number:       new(13),
+			Installation: &github.Installation{ID: new(int64(99))},
+			Repo: &github.Repository{
+				Name:    new("repo"),
+				HTMLURL: new("https://github.com/org/repo"),
+				Owner:   &github.User{Login: new("org")},
+			},
+			PullRequest: &github.PullRequest{
+				Head: &github.PullRequestBranch{
+					Ref:  new("main"),
+					SHA:  new("1234567890"),
+					Repo: &github.Repository{CloneURL: new("https://github.com/org/repo.git")},
+				},
+			},
+		}
+		if sender != "" {
+			ev.Sender = &github.User{Login: new(sender)}
+		}
+		if author != "" {
+			ev.PullRequest.User = &github.User{Login: new(author)}
+		}
+		return ev
+	}
+
+	tests := []struct {
+		name          string
+		action        string
+		sender        string
+		author        string
+		perms         map[string]string
+		permErr       error
+		nilPermFunc   bool
+		expectedUsers []string
+	}{
+		{
+			name:          "opened by unauthorized sender",
+			action:        "opened",
+			sender:        "outside-contributor",
+			author:        "outside-contributor",
+			perms:         map[string]string{"outside-contributor": "read"},
+			expectedUsers: []string{"outside-contributor"},
+		},
+		{
+			name:          "reopened by unauthorized sender",
+			action:        "reopened",
+			sender:        "outside-contributor",
+			author:        "outside-contributor",
+			perms:         map[string]string{"outside-contributor": "none"},
+			expectedUsers: []string{"outside-contributor"},
+		},
+		{
+			name:          "synchronize by unauthorized sender",
+			action:        "synchronize",
+			sender:        "outside-contributor",
+			author:        "outside-contributor",
+			perms:         map[string]string{"outside-contributor": "read"},
+			expectedUsers: []string{"outside-contributor"},
+		},
+		{
+			name:          "missing sender falls back to PR author",
+			action:        "opened",
+			sender:        "",
+			author:        "outside-contributor",
+			perms:         map[string]string{"outside-contributor": "read"},
+			expectedUsers: []string{"outside-contributor"},
+		},
+		{
+			name:          "maintainer reopening untrusted contributor PR is skipped",
+			action:        "reopened",
+			sender:        "maintainer",
+			author:        "outside-contributor",
+			perms:         map[string]string{"maintainer": "write", "outside-contributor": "read"},
+			expectedUsers: []string{"maintainer", "outside-contributor"},
+		},
+		{
+			name:          "maintainer updating branch on untrusted contributor PR is skipped",
+			action:        "synchronize",
+			sender:        "maintainer",
+			author:        "outside-contributor",
+			perms:         map[string]string{"maintainer": "admin", "outside-contributor": "none"},
+			expectedUsers: []string{"maintainer", "outside-contributor"},
+		},
+		{
+			name:          "permission lookup error fails closed",
+			action:        "opened",
+			sender:        "maintainer",
+			author:        "maintainer",
+			permErr:       errors.New("github api unavailable"),
+			expectedUsers: []string{"maintainer"},
+		},
+		{
+			name:        "nil getPermission fails closed",
+			action:      "opened",
+			sender:      "maintainer",
+			author:      "maintainer",
+			nilPermFunc: true,
+		},
+		{
+			name:   "empty sender and author fails closed without API call",
+			action: "opened",
+			sender: "",
+			author: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gitClient := new(MockGitClient)
+			locker := new(MockLockManager)
+			actions := NewActions(&config.Config{}, gitClient, locker, newSilentLogger())
+
+			var checkedUsers []string
+			var getPermission func(ctx context.Context, repo, user string) (string, error)
+			if !tt.nilPermFunc {
+				getPermission = func(ctx context.Context, repo, user string) (string, error) {
+					assert.Equal(t, "org/repo", repo)
+					installID, ok := git.GetInstallationID(ctx)
+					assert.True(t, ok)
+					assert.Equal(t, int64(99), installID)
+					checkedUsers = append(checkedUsers, user)
+					if tt.permErr != nil {
+						return "", tt.permErr
+					}
+					return tt.perms[user], nil
+				}
+			}
+
+			processor := NewPullRequestProcessor(actions, getPermission)
+			processor.Process(newPREvent(tt.action, tt.sender, tt.author))
+
+			assert.Equal(t, tt.expectedUsers, checkedUsers)
+			gitClient.AssertNotCalled(t, "ClonePullRequest", mock.Anything, mock.Anything, mock.Anything, mock.Anything)
+			locker.AssertNotCalled(t, "Lock", mock.Anything, mock.Anything)
+		})
+	}
+}
+
+func TestHasWriteAccessAndCommentProcessorPermissions(t *testing.T) {
+	for _, perm := range []string{"write", "admin", "maintain"} {
+		assert.True(t, hasWriteAccess(perm), "expected %q to have write access", perm)
+	}
+	for _, perm := range []string{"read", "none", "triage", "", "ADMIN"} {
+		assert.False(t, hasWriteAccess(perm), "expected %q to be denied write access", perm)
+	}
+
+	t.Run("nil getPermission fails closed in CommentProcessor", func(t *testing.T) {
+		gitClient := new(MockGitClient)
+		actions := NewActions(&config.Config{}, gitClient, nil, newSilentLogger())
+		commentProc := NewCommentProcessor(actions, nil)
+
+		commentProc.Process(&CommentEvent{
+			Action:         "created",
+			User:           "alice",
+			Repo:           "org/repo",
+			PR:             7,
+			Body:           "mariner diff",
+			InstallationID: 1,
+		})
+		gitClient.AssertNotCalled(t, "GetPullRequest", mock.Anything, mock.Anything, mock.Anything)
+	})
+
+	t.Run("empty user fails closed without calling getPermission", func(t *testing.T) {
+		gitClient := new(MockGitClient)
+		actions := NewActions(&config.Config{}, gitClient, nil, newSilentLogger())
+		called := false
+		commentProc := NewCommentProcessor(actions, func(ctx context.Context, repo, user string) (string, error) {
+			called = true
+			return "admin", nil
+		})
+
+		commentProc.Process(&CommentEvent{
+			Action:         "created",
+			User:           "",
+			Repo:           "org/repo",
+			PR:             7,
+			Body:           "mariner diff",
+			InstallationID: 1,
+		})
+		assert.False(t, called)
+		gitClient.AssertNotCalled(t, "GetPullRequest", mock.Anything, mock.Anything, mock.Anything)
+	})
+
+	t.Run("permission error fails closed in CommentProcessor", func(t *testing.T) {
+		gitClient := new(MockGitClient)
+		actions := NewActions(&config.Config{}, gitClient, nil, newSilentLogger())
+		called := false
+		commentProc := NewCommentProcessor(actions, func(ctx context.Context, repo, user string) (string, error) {
+			called = true
+			assert.Equal(t, "org/repo", repo)
+			assert.Equal(t, "alice", user)
+			return "", errors.New("api error")
+		})
+
+		commentProc.Process(&CommentEvent{
+			Action:         "created",
+			User:           "alice",
+			Repo:           "org/repo",
+			PR:             7,
+			Body:           "mariner diff",
+			InstallationID: 1,
+		})
+		assert.True(t, called)
+		gitClient.AssertNotCalled(t, "GetPullRequest", mock.Anything, mock.Anything, mock.Anything)
+	})
 }
 
 func TestDispatcher_IgnoresNonPRIssueComment(t *testing.T) {
@@ -563,7 +784,9 @@ func TestDispatcher_IgnoresNonPRIssueComment(t *testing.T) {
 	assert.False(t, calledPerm, "regular issue comment should be ignored")
 
 	// pull_request event without installation ID is ignored
-	prProc := NewPullRequestProcessor(actions)
+	prProc := NewPullRequestProcessor(actions, func(ctx context.Context, repo, user string) (string, error) {
+		return "write", nil
+	})
 	dispatcherWithPR := NewEventDispatcher(prProc, commentProc)
 	prEventNoInstall := github.PullRequestEvent{
 		Action: github.String("opened"),
