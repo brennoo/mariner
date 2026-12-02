@@ -136,7 +136,7 @@ mariner sync -p my-app -n my-namespace
 ```bash
 # Option 1: Install directly from GHCR OCI registry
 helm upgrade --install mariner oci://ghcr.io/brennoo/helm-charts/mariner \
-  --version 0.1.0 \
+  --version 0.1.1 \
   --namespace mariner \
   --create-namespace \
   --set github.appId=123456 \
