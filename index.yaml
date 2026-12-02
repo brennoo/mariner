@@ -2,6 +2,30 @@ apiVersion: v1
 entries:
   mariner:
   - apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-02T11:43:00.342296315Z"
+    description: Automated Helm and Helmfile deployment via GitHub Pull Request comments
+    digest: f38632a896e2b3e24793854c0df9577933e939f83f4d0917ee33c9435e4eb6a0
+    home: https://github.com/brennoo/mariner
+    icon: https://raw.githubusercontent.com/brennoo/mariner/main/assets/logo.svg
+    keywords:
+    - helm
+    - helmfile
+    - gitops
+    - github-app
+    - kubernetes
+    - ci-cd
+    maintainers:
+    - name: brennoo
+      url: https://github.com/brennoo
+    name: mariner
+    sources:
+    - https://github.com/brennoo/mariner
+    type: application
+    urls:
+    - https://github.com/brennoo/mariner/releases/download/helm-chart-mariner-0.1.2/mariner-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-12-02T11:18:06.236994218Z"
     description: Automated Helm and Helmfile deployment via GitHub Pull Request comments
@@ -25,4 +49,4 @@ entries:
     urls:
     - https://github.com/brennoo/mariner/releases/download/helm-chart-mariner-0.1.1/mariner-0.1.1.tgz
     version: 0.1.1
-generated: "2026-12-02T11:18:06.237000811Z"
+generated: "2026-12-02T11:43:00.342303492Z"
