@@ -1,0 +1,17 @@
+# Example server config with global constraints
+default_require:
+  - mergeable
+  - approved
+
+auto_merge: true
+merge_method: squash
+
+server:
+  address: ":8080"
+github:
+  webhook_secret: "..."
+  app_id: 12345
+  private_key_path: "path/to/private-key.pem"
+  installation_id: 12345678
+locking:
+  db_path: "mariner.db" 

@@ -1,0 +1,125 @@
+# Default values for mariner.
+
+replicaCount: 1
+
+# Deployment strategy (Recreate is recommended when persistence is enabled due to BoltDB file lock)
+strategy:
+  type: Recreate
+
+image:
+  repository: ghcr.io/brennoo/mariner
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Mariner server configuration (rendered into /etc/mariner/config.yaml)
+config:
+  server:
+    address: ":8080"
+  locking:
+    dbPath: "/data/mariner.db"
+  logging:
+    level: "info"
+    format: "json"
+  defaultRequire:
+    - mergeable
+    - approved
+  autoMerge: false
+  # Merge method used when autoMerge is enabled: merge, squash, or rebase
+  mergeMethod: "merge"
+
+# GitHub App configuration
+github:
+  appId: 0
+  installationId: 0
+  maxCommentsPerCommand: 0
+  # Inline webhook secret (ignored if existingSecret is set)
+  webhookSecret: ""
+  # Inline PEM-encoded GitHub App private key (ignored if existingSecret is set)
+  privateKey: ""
+  # Name of an existing Secret containing keys listed in existingSecretKeys
+  existingSecret: ""
+  existingSecretKeys:
+    webhookSecret: "webhook_secret"
+    privateKey: "private-key.pem"
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+rbac:
+  # Specifies whether RBAC resources should be created so Mariner can manage Helm releases in the cluster
+  create: true
+  # Bind ServiceAccount to cluster-admin by default; set clusterAdmin: false and define rules for custom ClusterRole
+  clusterAdmin: true
+  rules: []
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: mariner.example.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 1Gi
+  annotations: {}
+
+# Optional kubeconfig generation for repositories whose Helmfiles specify explicit kubeContext names
+kubeconfig:
+  # List of context names (e.g. ["prod-eu"]) that should map to the in-cluster Kubernetes API server
+  inClusterContexts: []
+  # Optional raw kubeconfig YAML content (overrides inClusterContexts when set)
+  content: ""
+
+# Optional AWS configuration mounted at /home/mariner/.aws (for vals ref+awssecrets:// or sops KMS profiles)
+aws:
+  config: ""
+  credentials: ""
+
+resources: {}
+  # limits:
+  #   cpu: 500m
+  #   memory: 512Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
+extraContainers: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

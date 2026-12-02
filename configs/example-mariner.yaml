@@ -1,0 +1,21 @@
+server:
+  address: ":8080"
+
+github:
+  webhook_secret: "your-webhook-secret"
+  app_id: 123456
+  private_key_path: "/path/to/private-key.pem"
+
+locking:
+  db_path: "/tmp/mariner-locks.db"
+
+logging:
+  level: "info"
+  format: "json"  # Options: "json" or "console"
+
+# Global default constraints for all projects
+default_require: ["mergeable", "approved"]
+
+# Auto-merge PRs after successful apply/sync commands
+auto_merge: false
+merge_method: "merge"

@@ -1,0 +1,27 @@
+# Example mariner.yaml repo config
+
+projects:
+  - name: net-exporter-stg
+    chart: oci://ghcr.io/example-org/helm-charts/net-exporter
+    values:
+      - chart-values/net-exporter/common.yaml
+      - chart-values/net-exporter/stg.yaml
+    autodiff:
+      enabled: true
+  - name: net-exporter-prd
+    chart: oci://ghcr.io/example-org/helm-charts/net-exporter
+    values:
+      - chart-values/net-exporter/common.yaml
+      - chart-values/net-exporter/prd.yaml
+    autodiff:
+      enabled: true
+  - name: demo-app
+    helmfile: helmfiles/demo-app.yaml
+    autodiff:
+      when_modified: [
+         "chart-values/demo-app/value1.yaml",
+         "chart-values/demo-app/value2.yaml",
+         "chart-values/demo-app/value3.yaml",
+         "chart-values/demo-app/value4.yaml",
+         "charts/demo-app/*.yaml",
+      ]

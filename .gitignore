@@ -1,0 +1,9 @@
+*.log
+*.bak
+*~
+.*.swp
+*.test
+build/*
+mariner.db
+/mariner
+configs/config.yaml

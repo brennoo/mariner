@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mariner.fullname" . }}
+  labels:
+    {{- include "mariner.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    server:
+      address: {{ .Values.config.server.address | quote }}
+    github:
+      app_id: {{ .Values.github.appId }}
+      private_key_path: "/etc/mariner/secrets/{{ .Values.github.existingSecretKeys.privateKey }}"
+      {{- if .Values.github.installationId }}
+      installation_id: {{ .Values.github.installationId }}
+      {{- end }}
+      {{- if .Values.github.maxCommentsPerCommand }}
+      max_comments_per_command: {{ .Values.github.maxCommentsPerCommand }}
+      {{- end }}
+    locking:
+      db_path: {{ .Values.config.locking.dbPath | quote }}
+    logging:
+      level: {{ .Values.config.logging.level | quote }}
+      format: {{ .Values.config.logging.format | quote }}
+    {{- with .Values.config.defaultRequire }}
+    default_require:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    auto_merge: {{ .Values.config.autoMerge }}
+    {{- if .Values.config.mergeMethod }}
+    merge_method: {{ .Values.config.mergeMethod | quote }}
+    {{- end }}
+  {{- if .Values.kubeconfig.content }}
+  kubeconfig: |
+    {{- .Values.kubeconfig.content | nindent 4 }}
+  {{- else if .Values.kubeconfig.inClusterContexts }}
+  kubeconfig: |
+    apiVersion: v1
+    kind: Config
+    clusters:
+      - name: in-cluster
+        cluster:
+          server: https://kubernetes.default.svc
+          certificate-authority: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    users:
+      - name: in-cluster
+        user:
+          tokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+    contexts:
+      {{- range .Values.kubeconfig.inClusterContexts }}
+      - name: {{ . | quote }}
+        context:
+          cluster: in-cluster
+          user: in-cluster
+      {{- end }}
+    current-context: {{ first .Values.kubeconfig.inClusterContexts | quote }}
+  {{- end }}
+  {{- if .Values.aws.config }}
+  aws-config: |
+    {{- .Values.aws.config | nindent 4 }}
+  {{- end }}
+  {{- if .Values.aws.credentials }}
+  aws-credentials: |
+    {{- .Values.aws.credentials | nindent 4 }}
+  {{- end }}

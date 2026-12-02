@@ -1,0 +1,52 @@
+version: "2"
+run:
+  go: "1.26"
+  modules-download-mode: readonly
+  issues-exit-code: 1
+  tests: true
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - contextcheck
+    - errcheck
+    - errname
+    - errorlint
+    - gocognit
+    - godot
+    - gosec
+    - govet
+    - misspell
+    - nilerr
+    - noctx
+    - tparallel
+    - unparam
+    - unused
+    - whitespace
+    - wrapcheck
+  settings:
+    wrapcheck:
+      ignore-package-globs:
+        - github.com/brennoo/mariner/*
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+    rules:
+      - path: _test\.go
+        linters:
+          - wrapcheck
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

@@ -1,0 +1,19 @@
+apiVersion: v2
+name: mariner
+description: Automated Helm and Helmfile deployment via GitHub Pull Request comments
+type: application
+version: 0.1.1
+appVersion: "0.1.0"
+home: https://github.com/brennoo/mariner
+icon: https://raw.githubusercontent.com/brennoo/mariner/main/assets/logo.svg
+sources:
+  - https://github.com/brennoo/mariner
+keywords:
+  - helm
+  - helmfile
+  - gitops
+  - github-app
+  - kubernetes
+maintainers:
+  - name: brennoo
+    url: https://github.com/brennoo
