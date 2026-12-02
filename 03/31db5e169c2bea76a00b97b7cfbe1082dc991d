@@ -1,0 +1,19 @@
+.cr.yaml
+  s_ff03c8e7aa4658::t_d713c7773c265d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0331db5e169c2bea76a00b97b7cfbe1082dc991d",
+  "prompts": {},
+  "sessions": {
+    "s_ff03c8e7aa4658": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d79fbc99-571b-4d63-96af-c78be4540c56",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "Brenno Oliveira <brenno@bsd.com.br>"
+    }
+  }
+}
