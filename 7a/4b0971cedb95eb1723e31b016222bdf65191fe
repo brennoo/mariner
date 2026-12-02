@@ -1,0 +1,32 @@
+README.md
+  h_5f168b124b55ba 42,46,49
+charts/mariner/Chart.yaml
+  h_5f168b124b55ba 5
+charts/mariner/templates/configmap.yaml
+  h_5f168b124b55ba 30-32
+charts/mariner/values.yaml
+  h_5f168b124b55ba 32-33
+internal/config/config.go
+  h_5f168b124b55ba 16-19,46,90-92,128-132
+internal/config/config_test.go
+  h_5f168b124b55ba 31,41,47,53,59,66
+internal/git/git.go
+  h_5f168b124b55ba 18
+internal/git/github/github.go
+  h_5f168b124b55ba 378-379,384-387
+internal/webhook/executor.go
+  h_5f168b124b55ba 4,123-128,132
+internal/webhook/handler_test.go
+  h_5f168b124b55ba 57-58,375,409,422,451
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7a4b0971cedb95eb1723e31b016222bdf65191fe",
+  "prompts": {},
+  "humans": {
+    "h_5f168b124b55ba": {
+      "author": "Brenno Oliveira <brenno@bsd.com.br>"
+    }
+  }
+}
