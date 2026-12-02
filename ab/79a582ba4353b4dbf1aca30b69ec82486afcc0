@@ -1,0 +1,45 @@
+cmd/mariner/main.go
+  s_843bfe8e5431c1::t_9134f143e7236a 75
+internal/webhook/handler_test.go
+  s_843bfe8e5431c1::t_d7ee382a6ad85d 547,573-574,592-593,600-601,608-609,616-617,624-625,632-633,647-691,743,755-756
+  s_843bfe8e5431c1::t_04f461b70a2188 787-789
+  s_843bfe8e5431c1::t_bc74a07280746b 474-482
+  s_843bfe8e5431c1::t_7594d8b016c3e1 473
+  s_843bfe8e5431c1::t_c56a2349d6265a 548-550,570-572
+  s_843bfe8e5431c1::t_9e9f1a4c611a96 575-577,589-591
+  s_843bfe8e5431c1::t_af995fd0900500 594-599
+  s_843bfe8e5431c1::t_b74c4d0e997ad8 602-607
+  s_843bfe8e5431c1::t_3bd5dbc33e248a 610-615
+  s_843bfe8e5431c1::t_3aa1f4544f71ca 618-623
+  s_843bfe8e5431c1::t_fd0f60cc31e7b8 626-631
+  s_843bfe8e5431c1::t_ffa593623a5dc7 634-636,644-646
+  s_843bfe8e5431c1::t_44255ae5f1eb92 692-694,740-742
+  s_843bfe8e5431c1::t_e8c921ad0f2857 744-746,752-754
+internal/webhook/commands.go
+  s_843bfe8e5431c1::t_d773ccd7147f41 29-30,55-56
+  s_843bfe8e5431c1::t_61c019ce4ff748 31-33,52-54
+internal/webhook/pr_processor.go
+  s_843bfe8e5431c1::t_8615bd514bffe0 12-13,16-17,43-44,52-53,55-56,62-63,65-66
+  s_843bfe8e5431c1::t_4a690caa7a3b24 40-42
+  s_843bfe8e5431c1::t_600f9fc80e27fa 45-47,49-51
+  s_843bfe8e5431c1::t_9af7051cb8fafc 54
+  s_843bfe8e5431c1::t_3e66a2266c4bba 60-61
+  s_843bfe8e5431c1::t_bd041bfd4b154f 64
+  s_843bfe8e5431c1::t_753063c8fd748f 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ab79a582ba4353b4dbf1aca30b69ec82486afcc0",
+  "prompts": {},
+  "sessions": {
+    "s_843bfe8e5431c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2421e9a3-0d30-4d85-88cd-92e278ad30b5",
+        "model": "arn:aws:bedrock:us-east-1:859822527547:application-inference-profile/wm8snz9s5mkh"
+      },
+      "human_author": "Brenno Oliveira <brenno@bsd.com.br>"
+    }
+  }
+}
