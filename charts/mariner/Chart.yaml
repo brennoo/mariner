@@ -2,8 +2,8 @@ apiVersion: v2
 name: mariner
 description: Automated Helm and Helmfile deployment via GitHub Pull Request comments
 type: application
-version: 0.1.1
-appVersion: "0.1.0"
+version: 0.1.2
+appVersion: "0.1.1"
 home: https://github.com/brennoo/mariner
 icon: https://raw.githubusercontent.com/brennoo/mariner/main/assets/logo.svg
 sources:
